@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Switch
@@ -50,7 +51,7 @@ import com.genius.downloader.ui.theme.Surface1
 import com.genius.downloader.ui.theme.TextDim
 
 @Composable
-fun SettingsDialog(vm: MainViewModel, onDismiss: () -> Unit) {
+fun SettingsDialog(vm: MainViewModel, onSupport: () -> Unit = {}, onDismiss: () -> Unit) {
     val updating by vm.updating.collectAsState()
     var mp3 by remember { mutableStateOf(Prefs.audioMp3) }
     var auto by remember { mutableStateOf(Prefs.autoUpdate) }
@@ -97,6 +98,11 @@ fun SettingsDialog(vm: MainViewModel, onDismiss: () -> Unit) {
                     else androidx.compose.material3.Icon(Icons.Rounded.SystemUpdate, null, tint = Cyan)
                     Spacer(Modifier.width(8.dp))
                     Text(if (updating) "Mise à jour…" else "Mettre à jour yt-dlp maintenant", color = Cyan)
+                }
+                TextButton(onClick = onSupport) {
+                    androidx.compose.material3.Icon(Icons.Rounded.Favorite, null, tint = com.genius.downloader.ui.theme.Magenta)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Soutenir Genius · Partenaires", color = com.genius.downloader.ui.theme.Magenta)
                 }
             }
         },

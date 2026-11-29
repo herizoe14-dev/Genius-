@@ -15,6 +15,7 @@ import androidx.activity.viewModels
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TravelExplore
 import com.genius.downloader.ui.SnifferActivity
@@ -52,6 +53,7 @@ import com.genius.downloader.ui.DownloadsScreen
 import com.genius.downloader.ui.HomeScreen
 import com.genius.downloader.ui.MainViewModel
 import com.genius.downloader.ui.SettingsDialog
+import com.genius.downloader.ui.SupportDialog
 import com.genius.downloader.ui.theme.Bg
 import com.genius.downloader.ui.theme.Cyan
 import com.genius.downloader.ui.theme.GeniusTheme
@@ -126,6 +128,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Root(vm: MainViewModel, tab: Int, onTab: (Int) -> Unit) {
     var settings by remember { mutableStateOf(false) }
+    var support by remember { mutableStateOf(false) }
     val tasks by DownloadManager.tasks.collectAsState()
     val toast by vm.toast.collectAsState()
     val ctx = LocalContext.current
@@ -146,6 +149,9 @@ private fun Root(vm: MainViewModel, tab: Int, onTab: (Int) -> Unit) {
                             fontSize = 24.sp, fontWeight = FontWeight.Black, letterSpacing = 6.sp,
                         ),
                     )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { support = true }) { Icon(Icons.Rounded.Favorite, "Soutenir Genius", tint = Magenta) }
                 },
                 actions = {
                     IconButton(onClick = { settings = true }) { Icon(Icons.Rounded.Settings, "Réglages", tint = TextDim) }
@@ -184,5 +190,6 @@ private fun Root(vm: MainViewModel, tab: Int, onTab: (Int) -> Unit) {
     ) { padding ->
         if (tab == 0) HomeScreen(vm, padding) else DownloadsScreen(padding)
     }
-    if (settings) SettingsDialog(vm) { settings = false }
+    if (settings) SettingsDialog(vm, onSupport = { settings = false; support = true }) { settings = false }
+    if (support) SupportDialog { support = false }
 }
