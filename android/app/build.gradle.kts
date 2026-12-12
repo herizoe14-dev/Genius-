@@ -12,8 +12,8 @@ android {
         applicationId = "com.genius.downloader"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.0.4"
+        versionCode = 12
+        versionName = "0.0.5"
     }
 
     // Un APK par architecture (+ un APK universel) : les binaires python/ffmpeg sont lourds.
@@ -26,11 +26,31 @@ android {
         }
     }
 
+    // Clé de signature fixe, lue dans des variables d'environnement (secrets GitHub en CI).
+    // Sans clé fixe, chaque APK a une signature différente et refuse de s'installer
+    // par-dessus l'ancien.
+    val releaseKeystore = System.getenv("GENIUS_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("GENIUS_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("GENIUS_KEY_ALIAS")
+                keyPassword = System.getenv("GENIUS_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signé avec la clé debug pour pouvoir installer l'APK directement.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseKeystore != null) {
+                signingConfigs.getByName("release")
+            } else {
+                // Repli pour les compilations locales : clé debug (mises à jour impossibles entre machines).
+                logger.warn("GENIUS_KEYSTORE_FILE absent : APK release signé avec la clé debug.")
+                signingConfigs.getByName("debug")
+            }
         }
     }
 

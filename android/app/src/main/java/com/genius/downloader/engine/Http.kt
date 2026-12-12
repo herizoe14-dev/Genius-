@@ -25,7 +25,8 @@ object Http {
             val now = System.currentTimeMillis()
             val own = store.values.flatMap { it.values }.filter { it.matches(url) && it.expiresAt > now }
             // Cookies du compte connecté dans l'app (Instagram, Facebook…) : prioritaires.
-            val account = Accounts.cookieHeader(url.toString())?.split(';')?.mapNotNull { raw ->
+            // Jamais de cookies de connexion sur une connexion non chiffrée (http).
+            val account = (if (url.isHttps) Accounts.cookieHeader(url.toString()) else null)?.split(';')?.mapNotNull { raw ->
                 val c = raw.trim()
                 if ('=' !in c) null
                 else runCatching {

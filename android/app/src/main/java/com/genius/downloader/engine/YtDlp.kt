@@ -41,7 +41,6 @@ object YtDlp {
         addOption("--no-warnings")
         addOption("--socket-timeout", 20)
         addOption("--retries", 5)
-        addOption("--no-check-certificates")
         Accounts.ytDlpCookieFile()?.let { addOption("--cookies", it.absolutePath) }
     }
 

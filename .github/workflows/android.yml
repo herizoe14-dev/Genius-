@@ -22,7 +22,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Tests
         run: ./gradlew testReleaseUnitTest --no-daemon
+      - name: Clé de signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.GENIUS_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/genius.jks"
+            echo "GENIUS_KEYSTORE_FILE=$RUNNER_TEMP/genius.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secret GENIUS_KEYSTORE_BASE64 absent : APK signé avec une clé debug temporaire."
+          fi
       - name: Build APK
+        env:
+          GENIUS_KEYSTORE_PASSWORD: ${{ secrets.GENIUS_KEYSTORE_PASSWORD }}
+          GENIUS_KEY_ALIAS: ${{ secrets.GENIUS_KEY_ALIAS }}
+          GENIUS_KEY_PASSWORD: ${{ secrets.GENIUS_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:

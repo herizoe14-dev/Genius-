@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Le navigateur intégré ouvre n'importe quel site, dont certains flux vidéo en http :
+         le http reste donc permis par défaut. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- Sites des comptes connectés (cookies de session) : https obligatoire. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">instagram.com</domain>
+        <domain includeSubdomains="true">facebook.com</domain>
+        <domain includeSubdomains="true">tiktok.com</domain>
+    </domain-config>
+</network-security-config>

@@ -5,3 +5,8 @@ local.properties
 *.iml
 .kotlin/
 captures/
+
+# Clés de signature : ne jamais les committer
+*.jks
+*.keystore
+keystore.properties

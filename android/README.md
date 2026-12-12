@@ -38,3 +38,20 @@ cd android
 Le workflow GitHub Actions `Android APK` compile aussi les APK à chaque push (onglet Actions → artefact `genius-apk`).
 
 Choix de l'APK : `arm64-v8a` (téléphones récents), `armeabi-v7a` (anciens), `universal` (tous, plus lourd).
+
+## Signature (clé fixe)
+Pour qu'un nouvel APK s'installe par-dessus l'ancien, il doit être signé avec **toujours la même clé**.
+Sans clé configurée, l'APK release est signé avec une clé debug (qui change d'une machine à l'autre).
+
+1. Créer la clé une seule fois, et la garder en lieu sûr (sans elle, plus de mise à jour possible) :
+   ```bash
+   keytool -genkeypair -v -keystore genius.jks -alias genius -keyalg RSA -keysize 4096 -validity 10000
+   ```
+2. Dans GitHub → Settings → Secrets and variables → Actions, ajouter :
+   - `GENIUS_KEYSTORE_BASE64` : le contenu de `base64 -w0 genius.jks`
+   - `GENIUS_KEYSTORE_PASSWORD` : le mot de passe du keystore
+   - `GENIUS_KEY_ALIAS` : `genius`
+   - `GENIUS_KEY_PASSWORD` : le mot de passe de la clé
+3. En local : exporter `GENIUS_KEYSTORE_FILE` (chemin absolu du `.jks`) et les trois autres variables avant `./gradlew assembleRelease`.
+
+Ne jamais committer le fichier `.jks` (ignoré par `.gitignore`).
