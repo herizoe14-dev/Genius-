@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: android
@@ -42,3 +44,18 @@ jobs:
         with:
           name: genius-apk
           path: android/app/build/outputs/apk/release/*.apk
+      - name: Publier l'APK arm64 (version de test)
+        if: github.ref == 'refs/heads/claude/android-securite-signature'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          TAG="v$VERSION"
+          APK="app/build/outputs/apk/release/app-arm64-v8a-release.apk"
+          cp "$APK" "Genius-$VERSION-arm64.apk"
+          NOTES="Version de test de Genius $VERSION (arm64). Signée avec une clé de test : désinstaller la version précédente avant de l'installer."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "Genius-$VERSION-arm64.apk" --clobber
+          else
+            gh release create "$TAG" "Genius-$VERSION-arm64.apk" --target "$GITHUB_SHA" --prerelease --title "Genius $VERSION (test)" --notes "$NOTES"
+          fi
